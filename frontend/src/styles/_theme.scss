@@ -31,6 +31,10 @@
   // layers: the Space sidebar deepest, the product sidebar between it and the page.
   --nav-primary: hsl(217deg 16% 88%);
   --nav-secondary: hsl(217deg 16% 92%);
+
+  // The boundary of a text field, select or text area (WCAG 1.4.11 asks for 3:1;
+  // Volta's own border is 1.3:1 on the page).
+  --field-border: hsl(217deg 20% 55%);
 }
 
 @include volta.dark-scheme {
@@ -49,6 +53,7 @@
   --card: hsl(220deg 11% 14%);
   --nav-primary: hsl(220deg 12% 7%);
   --nav-secondary: hsl(220deg 12% 9%);
+  --field-border: hsl(222deg 18% 52%);
 
   // The accent against the dark page is 2.7:1, under the 3:1 a focus indicator
   // needs, so the ring is the accent lightened toward the text color (4.8:1 or
