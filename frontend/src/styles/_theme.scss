@@ -49,6 +49,11 @@
   --card: hsl(220deg 11% 14%);
   --nav-primary: hsl(220deg 12% 7%);
   --nav-secondary: hsl(220deg 12% 9%);
+
+  // The accent against the dark page is 2.7:1, under the 3:1 a focus indicator
+  // needs, so the ring is the accent lightened toward the text color (4.8:1 or
+  // better for every colour theme).
+  --focus-ring: color-mix(in srgb, var(--primary) 60%, var(--v-color-trim));
 }
 
 // Status colors: task statuses, health, deadlines, errors, overdue. Inertia sits
@@ -115,7 +120,12 @@
   --input: var(--v-color-base-subtle);
   --primary: var(--v-accent);
   --primary-hover: var(--v-accent-hover);
-  --primary-foreground: var(--v-color-base);
+
+  // Text on the accent is white (9.4:1 in light, 6.6:1 in dark); the page
+  // background was near-black in dark mode, 2.7:1. A colour theme whose accent
+  // white can't read on sets its own inline (data/appearance.ts).
+  --primary-foreground: #fff;
+  --focus-ring: var(--primary);
   --accent: var(--v-accent-subtle);
   --canvas: var(--v-color-base);
   --card-foreground: var(--v-color-trim);
