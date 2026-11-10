@@ -47,6 +47,7 @@ Shared mixins added to `_tokens.scss`: `page-header`, `page-padding`, `reveal-on
 - Checked in a browser (Chromium via Playwright against a mocked API) at 375, 768 and 1280px on every route, including each folder view: no page-level horizontal overflow, no control text selectable, no transition other than 150ms, no unstyled checkbox or select. Light and dark mode checked for checkboxes, selects and date fields.
 
 **Tall modals scroll.** Every `Modal` is at most the viewport's height minus `space(8)` (`100dvh`) and scrolls inside (`overflow-y: auto`), not only `--wide` ones, so a form taller than a phone in landscape, or with the keyboard open, keeps its buttons reachable. The date picker's calendar is positioned inside the dialog, so near the bottom it scrolls within the dialog instead of overflowing it. A test reads `Modal.scss`.
+**Touch targets.** On a coarse pointer (`@media (pointer: coarse)`) menu items are at least 44px tall (`space(11)`, like select options), and ghost buttons and the toast dismiss button at least 40px each way. Desktop sizes are unchanged. `ui/touchTargets.test.ts` reads the stylesheets.
 
 ## Known limits
 
@@ -69,3 +70,4 @@ Shared mixins added to `_tokens.scss`: `page-header`, `page-padding`, `reveal-on
 - Merged to main 2026-11-02 after running, merged with main: `rails db:migrate` (schema diff clean), `rails test`, `npm run lint`, `tsc -b`, Jest, and the collab-server tests, all passing. Not checked in a browser.
 - Implemented 2026-11-02: `Select` is a styled dropdown instead of the browser's list (and `@radix-ui/react-popover` upgraded to 1.3.1). Lint, `tsc -b` and Jest pass; checked in Chromium against a mocked API. Not committed or deployed.
 - Modals scroll when taller than the screen, 2026-11-10 (on branch `backlog/modal-scrolls-on-short-screens`). Jest, `tsc` and eslint pass; not checked in a browser (375x500, and the date field in the task, epic and event modals), not deployed.
+- Touch targets for menu items, ghost buttons and toast dismiss, 2026-11-10 (on branch `backlog/touch-targets-for-menu-items-ghost-buttons-and-toast-dismiss`). Jest, `tsc` and stylelint pass; not checked in a browser at 375px, not deployed.
