@@ -26,7 +26,9 @@ permissions:
 jobs:
   backend:
     name: Backend tests
-    runs-on: ubuntu-latest
+    # ubuntu-latest is now 26.04, where setup-ruby only ships the newest patch
+    # of each series, not the 3.3.8 in backend/.ruby-version.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     services:
@@ -75,7 +77,9 @@ jobs:
 
   brakeman:
     name: Security scan (Brakeman)
-    runs-on: ubuntu-latest
+    # ubuntu-latest is now 26.04, where setup-ruby only ships the newest patch
+    # of each series, not the 3.3.8 in backend/.ruby-version.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
@@ -92,7 +96,9 @@ jobs:
 
   rubocop:
     name: Lint (Rubocop)
-    runs-on: ubuntu-latest
+    # ubuntu-latest is now 26.04, where setup-ruby only ships the newest patch
+    # of each series, not the 3.3.8 in backend/.ruby-version.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
