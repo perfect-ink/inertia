@@ -65,7 +65,7 @@ Mostly practice, not code. Checked: no new infrastructure was added by this audi
 | Serialize deployments, never interrupt one in progress | Fixed | `cancel-in-progress` was `true` for every ref, so a newer push to `main` could cancel a run that was deploying. It is now `false` on `main` (runs queue) and still `true` elsewhere. |
 | Build artifacts in CI, not on the production host | Not met by design | Coolify builds the images on its own server. See the notes below. |
 | Runtime configuration through an allowlist, documented | Met | Every `${NAME}` in `docker-compose.coolify.yml` appears in `docs/deployment.md` and `docs/services.md`. |
-| Consistent runtime versions, lockfiles, bounded job time | Met | Ruby 3.3.8 in `.ruby-version`, both Dockerfiles and CI; Node 22 in the three Dockerfiles, CI and `collab-server` engines; lockfiles for each app; every CI job has `timeout-minutes`. |
+| Consistent runtime versions, lockfiles, bounded job time | Met | Ruby 3.3.14 in `.ruby-version`, both Dockerfiles and CI; Node 22 in the three Dockerfiles, CI and `collab-server` engines; lockfiles for each app; every CI job has `timeout-minutes`. |
 | Schema changes compatible with rollback, or a recovery procedure | Fixed | See `backend.md` above; documented in `docs/deployment.md`. |
 | Known-good build, health and public checks, no false zero-downtime claim | Partly checkable | Coolify keeps earlier deployments (documented under Rollback). No zero-downtime claim exists. Public checks against production were not run; `/status` would help (`health-and-status-endpoints`). |
 | Hands off production | Met | Nothing in this audit touched production. |

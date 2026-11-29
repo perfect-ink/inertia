@@ -46,6 +46,9 @@ test('tasks and events can be hidden independently', () => {
 
 test('month navigation moves to the next month', () => {
   render(<CalendarScreen />)
+  // Twice: near the end of a month, next month's grid still shows today in
+  // its leading week, so one step alone would fail on those days.
+  fireEvent.click(screen.getByRole('button', { name: 'Next month' }))
   fireEvent.click(screen.getByRole('button', { name: 'Next month' }))
   expect(screen.queryByText('Ship it')).not.toBeInTheDocument()
 })

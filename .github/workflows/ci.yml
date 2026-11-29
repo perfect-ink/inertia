@@ -27,7 +27,7 @@ jobs:
   backend:
     name: Backend tests
     # ubuntu-latest is now 26.04, where setup-ruby only ships the newest patch
-    # of each series, not the 3.3.8 in backend/.ruby-version.
+    # of each series, so a pinned patch breaks there when a newer one ships.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -65,7 +65,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.8"
+          ruby-version: "3.3.14"
           bundler-cache: true
           working-directory: backend
 
@@ -78,7 +78,7 @@ jobs:
   brakeman:
     name: Security scan (Brakeman)
     # ubuntu-latest is now 26.04, where setup-ruby only ships the newest patch
-    # of each series, not the 3.3.8 in backend/.ruby-version.
+    # of each series, so a pinned patch breaks there when a newer one ships.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -89,7 +89,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libpq-dev
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.8"
+          ruby-version: "3.3.14"
           bundler-cache: true
           working-directory: backend
       - run: bin/brakeman --no-pager
@@ -97,7 +97,7 @@ jobs:
   rubocop:
     name: Lint (Rubocop)
     # ubuntu-latest is now 26.04, where setup-ruby only ships the newest patch
-    # of each series, not the 3.3.8 in backend/.ruby-version.
+    # of each series, so a pinned patch breaks there when a newer one ships.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -108,7 +108,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libpq-dev
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.8"
+          ruby-version: "3.3.14"
           bundler-cache: true
           working-directory: backend
       - run: bin/rubocop -f github

@@ -48,14 +48,15 @@ end
 users.each do |user|
   workspace = user.workspace
 
-  folders = FOLDER_NAMES.sample(rand(3..5)).each_with_index.map do |name, i|
-    folder = workspace.folders.create!(name: name, position: i, pinned: i.zero?)
-    if rand < 0.5
-      workspace.folders.create!(name: Faker::Commerce.department(max: 1), parent: folder, position: 0)
-    end
-    folder
+  # Every document has to be in a product (Document#folder_in_a_project), so
+  # the top folders are products and documents go only in them or their
+  # subfolders, never in the Space's root folder.
+  all_folders = FOLDER_NAMES.sample(rand(3..5)).each_with_index.flat_map do |name, i|
+    product = workspace.folders.create!(name: name, kind: :project, position: i, pinned: i.zero?)
+    next [ product ] unless rand < 0.5
+
+    [ product, workspace.folders.create!(name: Faker::Commerce.department(max: 1), parent: product, position: 0) ]
   end
-  all_folders = workspace.folders.to_a
 
   documents = all_folders.flat_map do |folder|
     rand(1..4).times.map do
