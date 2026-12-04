@@ -2,7 +2,7 @@
 
 Document editor, file manager, and task tracker. Rails API + React frontend.
 
-Docs index: [architecture](architecture.md), [spaces](spaces.md), [services and configuration](services.md), [UI components](ui-components.md), [keyboard shortcuts](keyboard-shortcuts.md), [getting started checklist](onboarding.md), [rules](rules/), [features](features/README.md), [backlog](backlog/) (one file per task).
+Docs index: [architecture](architecture.md), [spaces](spaces.md), [services and configuration](services.md), [UI components](ui-components.md), [keyboard shortcuts](keyboard-shortcuts.md), [getting started checklist](onboarding.md), [UI direction (Plane-inspired)](ui-direction.md), [rules](rules/), [features](features/README.md), [backlog](backlog/) (one file per task).
 
 Create Documents, Sheets, or Collections from the file list, folder overview, or sidebar. Collections have named fields with text, integer, number, boolean, date, datetime, or relation datatypes. Relation fields link to one record in another Space collection using a database foreign key; multiple records can reference the same record. Collection records are saved individually, and dates/times are entered in UTC. Clear a field's values before changing its datatype. Referenced records and collections must be unlinked before deletion.
 
