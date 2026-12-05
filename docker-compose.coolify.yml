@@ -1,5 +1,6 @@
-# Production stack, deployed by Coolify (Docker Compose build pack). Coolify
-# builds these images from the repo on its own server and routes the public
+# Production stack, deployed by Coolify (Docker Compose build pack). GitHub
+# Actions builds these images and pushes them to GHCR; Coolify only pulls
+# them, at the IMAGE_TAG (sha-<commit>) CI sets, and routes the public
 # domain (set on the `web` service in Coolify) to web:80 through its proxy,
 # which also handles TLS. See docs/deployment.md for the setup steps.
 #
@@ -14,12 +15,7 @@
 # set there.
 services:
   web:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        API_URL: ${APP_URL:-https://inertia.it.com}
-        COLLAB_URL: ${COLLAB_URL:-wss://inertia.it.com/collab}
+    image: ghcr.io/perfect-ink/inertia/web/prod:${IMAGE_TAG:-latest}
     restart: unless-stopped
     expose:
       - "80"
@@ -33,9 +29,7 @@ services:
       retries: 5
 
   api:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: ghcr.io/perfect-ink/inertia/api/prod:${IMAGE_TAG:-latest}
     restart: unless-stopped
     expose:
       - "3000"
@@ -80,9 +74,7 @@ services:
   # Real-time collaborative editing (Yjs/Hocuspocus). Holds no secrets:
   # onAuthenticate asks `api` whether the user may open the document.
   collab:
-    build:
-      context: ./collab-server
-      dockerfile: Dockerfile
+    image: ghcr.io/perfect-ink/inertia/collab/prod:${IMAGE_TAG:-latest}
     restart: unless-stopped
     expose:
       - "1234"

@@ -28,7 +28,7 @@ Only `web` gets a domain. `api` and `collab` are reachable only inside the stack
 
 ## Deploys
 
-CI runs only when started by hand (Alex, 2026-11-19: GitHub Actions no longer runs on push or pull requests), so a push to `main` does not deploy by itself. To deploy, run the CI workflow on `main` from the Actions tab ("Run workflow"), or use **Deploy** in Coolify. Coolify reads the repo through its GitHub App with **Auto Deploy off**; the last job in `.github/workflows/ci.yml`, `deploy`, runs after every other CI job succeeds on `main` and POSTs the resource's deploy endpoint. Coolify builds and starts the new containers and only switches traffic once their health checks pass.
+CI runs only when started by hand (Alex, 2026-11-19: GitHub Actions no longer runs on push or pull requests), so a push to `main` does not deploy by itself. To deploy, run the CI workflow on `main` from the Actions tab ("Run workflow"), or use **Deploy** in Coolify. Coolify reads the repo through its GitHub App with **Auto Deploy off**; the `image` job in `.github/workflows/ci.yml` builds the web, api and collab images and pushes them to GHCR (`ghcr.io/perfect-ink/inertia/<service>/prod:sha-<commit>`), and the last job, `deploy`, runs after every other CI job succeeds on `main`, sets the resource's `IMAGE_TAG` to that commit and POSTs its deploy endpoint. Nothing is built on the VPS: Coolify pulls the images and starts the new containers and only switches traffic once their health checks pass.
 
 To deploy by hand, use **Deploy** on the resource in Coolify.
 
@@ -40,13 +40,13 @@ Set these in the resource's **Environment Variables** tab in Coolify. Only `RAIL
 | --- | --- | --- |
 | `RAILS_MASTER_KEY` | api | Contents of `backend/config/master.key`. Decrypts `config/credentials.yml.enc` (`secret_key_base`, `jwt_secret_key`, the `database:` connection). Mark it as a secret. |
 | `DATABASE_URL` | api | `postgres://<user>:<password>@ueatxx7exko0js1mqgkcs0wn:5432/inertia_production`: shared-postgres's internal URL from its Coolify page, with the database at the end changed from `/takeover_production` to `/inertia_production`. Mark it as a secret. Required: the deploy fails without it. |
-| `APP_URL` | web (build), api | Public origin. Baked into the frontend bundle as `API_URL`, and used for Active Storage URLs from background jobs. |
-| `COLLAB_URL` | web (build) | Public WebSocket URL, `wss://inertia.it.com/collab`. |
+| `APP_URL` | api | Public origin. The frontend bundle's `API_URL` is set in CI's `image` job, and used for Active Storage URLs from background jobs. |
+| `COLLAB_URL` | web (build, set in CI's `image` job) | Public WebSocket URL, `wss://inertia.it.com/collab`. |
 | `CORS_ORIGINS` | api | Defaults to the public origin plus `capacitor://localhost` (iOS app). |
 | `OAUTH_CALLBACK_BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | api | Social sign-in; each provider stays off while its values are empty. |
 | `ANTHROPIC_API_KEY` | api | Anthropic API key for AI workers. Mark it as a secret. Empty (the default) keeps workers off: queued runs fail with "No AI client is configured". With a key, task text is sent to Anthropic's API when a worker runs. Read once at boot, so changing it needs a restart. |
 
-`APP_URL` and `COLLAB_URL` are build arguments: changing them needs a redeploy, not a restart. Never put a secret in them, since they ship to every browser.
+The bundle's `API_URL` and `COLLAB_URL` are build arguments in CI's `image` job: changing them means editing the workflow and running CI. Never put a secret in them, since they ship to every browser.
 
 CI's deploy job needs two GitHub secrets: `COOLIFY_WEBHOOK` (`https://coolify.homecloud.one/api/v1/deploy?uuid=smu9zcyqqxhwhd7fybqqmn7j&force=false`) and `COOLIFY_TOKEN` (a Coolify API token with deploy permission, from Keys & Tokens). Without them the job fails and nothing deploys.
 
