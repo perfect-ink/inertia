@@ -125,4 +125,34 @@ class WorkspacesControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_not Workspace.exists?(@team.id)
   end
+
+  test "the owner sets and clears a Space's icon" do
+    patch "/api/v1/workspace", params: { workspace: { icon: "rocket" } }, headers: headers_for(@owner, workspace: @team), as: :json
+    assert_response :success
+    assert_equal "rocket", response.parsed_body["icon"]
+    assert_equal "rocket", @team.reload.icon
+
+    patch "/api/v1/workspace", params: { workspace: { icon: nil, image_url: nil } }, headers: headers_for(@owner, workspace: @team), as: :json
+    assert_response :success
+    assert_nil @team.reload.icon
+  end
+
+  test "an admin can rename a Space but not change its icon" do
+    admin = User.create!(name: "Admin", email: "admin@example.com", password: "password123")
+    @team.memberships.create!(user: admin, role: :admin)
+
+    patch "/api/v1/workspace", params: { workspace: { name: "Renamed" } }, headers: headers_for(admin, workspace: @team), as: :json
+    assert_response :success
+
+    patch "/api/v1/workspace", params: { workspace: { icon: "rocket" } }, headers: headers_for(admin, workspace: @team), as: :json
+    assert_response :forbidden
+    assert_nil @team.reload.icon
+  end
+
+  test "an icon must be short and an image must be a web address" do
+    patch "/api/v1/workspace", params: { workspace: { image_url: "javascript:alert(1)" } }, headers: headers_for(@owner, workspace: @team), as: :json
+    assert_response :unprocessable_entity
+    patch "/api/v1/workspace", params: { workspace: { icon: "x" * 17 } }, headers: headers_for(@owner, workspace: @team), as: :json
+    assert_response :unprocessable_entity
+  end
 end

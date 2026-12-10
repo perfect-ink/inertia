@@ -33,6 +33,10 @@
       @include truncate;
     }
 
+    &-space_icon {
+      flex-shrink: 0;
+    }
+
     &-icon {
       flex-shrink: 0;
       @include icon-size(space(3.5));

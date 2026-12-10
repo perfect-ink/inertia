@@ -36,6 +36,9 @@ class Workspace < ApplicationRecord
   has_many :quip_imports, dependent: :destroy
 
   validates :name, presence: true
+  # The Space's icon, like a product's (Folder): an icon name or emoji, or an image address.
+  validates :icon, length: { maximum: 16 }
+  validates :image_url, length: { maximum: 2048 }, format: { with: %r{\A(https?://|/)\S*\z}, message: "must be a web address" }, allow_blank: true
   after_create :add_creator_as_owner
   after_create :ensure_document_root!
   before_destroy :prepare_destroy, prepend: true

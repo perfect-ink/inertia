@@ -56,6 +56,8 @@ module Api
 
       def update
         require_manage_in!(current_workspace.id)
+        # The icon is the owner's to set, stricter than renaming.
+        raise Pundit::NotAuthorizedError if icon_params? && !membership_in(current_workspace.id).owner?
         if current_workspace.update(workspace_params)
           render json: WorkspaceBlueprint.render(current_workspace, roles: roles)
         else
@@ -80,7 +82,11 @@ module Api
       end
 
       def workspace_params
-        params.require(:workspace).permit(:name)
+        params.require(:workspace).permit(:name, :icon, :image_url)
+      end
+
+      def icon_params?
+        params.require(:workspace).key?(:icon) || params.require(:workspace).key?(:image_url)
       end
     end
   end

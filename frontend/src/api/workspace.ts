@@ -31,6 +31,19 @@ export function useWorkspace() {
   })
 }
 
+// Changes the active Space (its name or icon). The icon is the owner's to set.
+export function useUpdateWorkspace() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (changes: { name?: string; icon?: string | null; image_url?: string | null }) =>
+      api.patch<Workspace>(activeWorkspaceApi.path, { workspace: changes }).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [activeWorkspaceApi.queryKey] })
+      qc.invalidateQueries({ queryKey: ['workspaces'] })
+    },
+  })
+}
+
 // Uploads files of any type into a folder, each as a file item of its own.
 // Refetches even when one fails, so the files that did upload appear.
 export function useUploadFiles() {

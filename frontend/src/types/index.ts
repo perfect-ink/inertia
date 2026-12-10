@@ -87,6 +87,9 @@ export interface WorkspaceSummary {
   name: string
   personal: boolean
   role: WorkspaceRole | null
+  // Like a product's: an icon name or emoji, and an uploaded image shown instead when set.
+  icon?: string | null
+  image_url?: string | null
 }
 
 export interface Workspace extends WorkspaceSummary {

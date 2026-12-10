@@ -1,6 +1,6 @@
 class WorkspaceBlueprint < Blueprinter::Base
   identifier :id
-  fields :name, :root_folder_id, :personal
+  fields :name, :root_folder_id, :personal, :icon, :image_url
 
   # The signed-in user's role here; callers pass `roles: { workspace_id => role }`.
   field :role do |workspace, options|
