@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react'
 import Sidebar from '@/components/file-manager/Sidebar'
 import TabBar from '@/components/TabBar'
 import FileDropZone from '@/components/FileDropZone'
+import GuestBanner from '@/components/GuestBanner'
 import './WorkspaceLayout.scss'
 import { useSidebarStore } from '@/store/sidebar'
 import { useWorkspace } from '@/api/workspace'
@@ -29,6 +30,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
           </Button>
           <span className="workspace_layout-brand">{workspace?.name ?? 'Inertia'}</span>
         </div>
+        <GuestBanner />
         <TabBar />
         {children}
       </div>

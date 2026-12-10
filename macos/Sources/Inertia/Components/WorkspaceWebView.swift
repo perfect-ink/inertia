@@ -8,7 +8,9 @@ struct WorkspaceWebView: NSViewRepresentable {
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         // The native login passes its session to the existing workspace UI.
-        config.websiteDataStore = .nonPersistent()
+        // A signed-in session leaves nothing behind. A guest's documents live in the web view's own
+        // storage, so that one has to survive quitting.
+        config.websiteDataStore = session.isGuest ? .default() : .nonPersistent()
         if let token = session.token, let user = session.user,
            let userData = try? JSONEncoder().encode(user),
            let userJSON = try? JSONSerialization.jsonObject(with: userData),

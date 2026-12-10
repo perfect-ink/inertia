@@ -4,6 +4,8 @@ import { useNotificationStore } from '@/store/notifications'
 import { useWorkspaceStore } from '@/store/workspaces'
 import { useProjectStore } from '@/store/projects'
 import { errorMessage } from '@/util/errorMessage'
+import { isGuestToken } from '@/util/guest'
+import { guestAdapter } from './guestAdapter'
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -21,6 +23,8 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token
+  // Without an account nothing goes to the network: the device answers (lib/guestAdapter.ts).
+  if (isGuestToken(token)) { config.adapter = guestAdapter; return config }
   if (token) config.headers.Authorization = `Bearer ${token}`
   const workspaceId = useWorkspaceStore.getState().activeWorkspaceId
   if (workspaceId) config.headers['X-Workspace-Id'] = String(workspaceId)

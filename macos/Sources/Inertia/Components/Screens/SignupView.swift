@@ -27,6 +27,7 @@ struct SignupView: View {
             Button("Create Account", action: submit).buttonStyle(.volta(.primary, fullWidth: true))
                 .disabled(session.busy || !canSubmit)
             Button("Already have an account? Sign in", action: showLogin).buttonStyle(.voltaLink)
+            Button("Sign in later", action: session.continueAsGuest).buttonStyle(.voltaLink)
         }
     }
 

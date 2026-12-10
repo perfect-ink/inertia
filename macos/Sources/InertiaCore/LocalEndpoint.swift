@@ -33,3 +33,10 @@ public enum ServerChoice: String {
     public var api: String { self == .local ? "http://localhost:3847" : Self.cloudAddress }
     public var web: String { self == .local ? "http://localhost:5174" : Self.cloudAddress }
 }
+
+/// "Sign in later": the app opens with no account and the web workspace keeps documents on this Mac.
+/// The web app (frontend/src/util/guest.ts) recognizes this token and answers its own API calls.
+public enum GuestSession {
+    public static let token = "guest"
+    public static func isGuest(token: String?) -> Bool { token == Self.token }
+}

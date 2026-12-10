@@ -9,6 +9,10 @@ components: [frontend, macos]
 
 On the sign-in and sign-up screens, a "Sign in later" choice opens the app with no account. Documents and folders made that way are stored on this Mac, in the app's own storage, with no server involved. (Alex, 2026-12-10: "offer signing in later, which stores all documents locally"; the follow-up is [upload-guest-documents-on-sign-in](upload-guest-documents-on-sign-in.md).)
 
+## Status
+
+The first step is built (2026-12-10, see [guest_mode.md](../features/guest_mode.md)): the guest session, the on-device store and adapter, the banner, and the Mac buttons and persistent storage. Not yet verified in the app. What is left is below under Open questions and in the feature doc's Known limits (backup or export, offline loading, the browser build). Remove this file when those are decided.
+
 ## Why this is its own task
 
 The workspace is the web app, which talks to the API for everything (about 80 call sites) and edits documents through the Hocuspocus collab server (`DocumentScreen.tsx`, `COLLAB_URL`). A guest has neither, so the web app needs a local stand-in for both.

@@ -155,8 +155,18 @@ import os
             // Closing the provider sheet leaves the user on the login screen.
         } catch { self.error = error.localizedDescription }
     }
+    var isGuest: Bool { GuestSession.isGuest(token: token) }
+
+    /// "Sign in later": opens the workspace with no account. The web app keeps the documents on this Mac.
+    func continueAsGuest() {
+        log.info("Continuing as a guest")
+        user = Login.User(name: "Guest", email: nil)
+        token = GuestSession.token
+    }
+
     func logout() async {
-        if let token {
+        // A guest has no server session to end.
+        if let token, !isGuest {
             _ = try? await URLSession.shared.data(for: Requests.make(base: api, path: "api/v1/auth/logout", token: token, method: "DELETE"))
         }
         token = nil; user = nil

@@ -1,0 +1,20 @@
+@use 'tokens' as *;
+
+@layer app.components {
+  .guest_banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: space(2);
+    padding: space(2) space(4);
+    border-bottom-width: 1px;
+    background: color(muted);
+    color: color(muted-foreground);
+    @include text('sm');
+
+    &-text {
+      min-width: 0;
+    }
+  }
+}

@@ -18,6 +18,7 @@ struct LoginView: View {
             Button("Sign In", action: submit).buttonStyle(.volta(.primary, fullWidth: true))
                 .disabled(session.busy || email.isEmpty || password.isEmpty)
             Button("Create an account", action: showSignup).buttonStyle(.voltaLink)
+            Button("Sign in later", action: session.continueAsGuest).buttonStyle(.voltaLink)
         }
     }
 

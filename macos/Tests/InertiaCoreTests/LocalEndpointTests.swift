@@ -32,4 +32,10 @@ final class LocalEndpointTests: XCTestCase {
         XCTAssertEqual(ServerChoice(rawValue: "local"), .local)
         XCTAssertNil(ServerChoice(rawValue: "other"))
     }
+
+    func testOnlyTheGuestTokenIsAGuest() {
+        XCTAssertTrue(GuestSession.isGuest(token: "guest"))
+        XCTAssertFalse(GuestSession.isGuest(token: "local-development"))
+        XCTAssertFalse(GuestSession.isGuest(token: nil))
+    }
 }

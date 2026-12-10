@@ -97,6 +97,7 @@ import { replacedKeys, titleWithShortcut } from '@/data/editorShortcut'
 import { insertTable, insertTaskList } from '@/util/editorCommand'
 import { platformKeys } from '@/util/keyLabel'
 import { isMac } from '@/util/platform'
+import { isGuestToken } from '@/util/guest'
 import './ProseMirror.scss'
 import './DocumentScreen.scss'
 import { useTabsStore } from '@/store/tabs'
@@ -141,6 +142,7 @@ export default function DocumentScreen({ id }: { id?: number }) {
   const { data: docTasks = [], isSuccess: docTasksLoaded } = useTasks({ document_id: docId })
   const { data: workspace } = useWorkspace()
   const user = useAuthStore((s) => s.user)
+  const guest = useAuthStore((s) => isGuestToken(s.token))
   const [linkDialogOpen, setLinkDialogOpen] = useState(false)
   // The "Link to a document" picker: null while closed, '' when opened from the toolbar,
   // otherwise the trigger the user typed ("[[" or "@"), which is put back if they cancel.
@@ -165,14 +167,15 @@ export default function DocumentScreen({ id }: { id?: number }) {
   // binding isn't itself reactive to a changed id.
   const ydoc = useMemo(() => new Y.Doc(), [docId])
   const provider = useMemo(() => {
-    if (doc?.doc_type !== 'document') return null
+    // A guest has no collaboration server: the document saves its content to this device instead.
+    if (doc?.doc_type !== 'document' || guest) return null
     return new HocuspocusProvider({
       url: process.env.COLLAB_URL ?? 'ws://localhost:1234',
       name: `document-${docId}`,
       document: ydoc,
       token: () => useAuthStore.getState().token ?? '',
     })
-  }, [docId, ydoc, doc?.doc_type])
+  }, [docId, ydoc, doc?.doc_type, guest])
 
   useEffect(() => {
     return () => provider?.destroy()
