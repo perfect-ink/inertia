@@ -73,7 +73,7 @@ services:
       timeout: 5s
       retries: 5
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-16379}:6379"
 
   frontend:
     command: ["sh", "scripts/start-dev.sh"]
