@@ -3,19 +3,19 @@ import { ImagePlus } from 'lucide-react'
 import { Button, FormError, Input, Modal, Tab, Tabs, classNames } from '@/components/ui'
 import { uploadFile } from '@/api/uploads'
 import { errorMessage } from '@/util/errorMessage'
-import { PROJECT_EMOJIS, PROJECT_ICONS, projectIconOf } from '@/data/project'
+import { PROJECT_EMOJIS, PROJECT_ICONS, hasProjectIcon, projectIconOf } from '@/data/project'
 import ProjectIcon from './ProjectIcon'
 import { PROJECT_ICON_COMPONENTS } from './projectIcons'
 import './ProjectIconDialog.scss'
 
-export interface IconChanges { icon?: string | null; image_url?: string | null }
+interface IconChanges { icon?: string | null; image_url?: string | null }
 // Whatever has an icon: a product (folder) or a Space.
-export interface IconItem { name: string; icon?: string | null; image_url?: string | null }
+interface IconItem { name: string; icon?: string | null; image_url?: string | null }
 
 // Choose an icon: a line icon, an emoji or an uploaded image, or clear it for the
 // default. `onSave` stores the change and reports back through the callbacks, so
 // products and Spaces share this dialog.
-export default function IconPickerDialog({ item: project, noun, onSave, onClose }: {
+export default function IconPickerDialog({ item, noun, onSave, onClose }: {
   item: IconItem | null
   noun: string
   onSave: (changes: IconChanges, callbacks: { onSuccess: () => void; onError: (error: unknown) => void }) => void
@@ -24,7 +24,7 @@ export default function IconPickerDialog({ item: project, noun, onSave, onClose 
   const fileRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
-  const current = project ? projectIconOf(project) : null
+  const current = item ? projectIconOf(item) : null
   const chosen = current && 'icon' in current ? current.icon : null
   const chosenEmoji = current && 'emoji' in current ? current.emoji : null
   // The tab opens on the kind it has now; null until the person picks one.
@@ -37,7 +37,7 @@ export default function IconPickerDialog({ item: project, noun, onSave, onClose 
   }
 
   function save(changes: IconChanges) {
-    if (!project) return
+    if (!item) return
     setError('')
     onSave(changes, { onSuccess: close, onError: (e) => setError(errorMessage(e)) })
   }
@@ -57,8 +57,8 @@ export default function IconPickerDialog({ item: project, noun, onSave, onClose 
   }
 
   return (
-    <Modal open={project !== null} title={`Icon for ${project?.name ?? noun}`} onClose={close}>
-      {project && (
+    <Modal open={item !== null} title={`Icon for ${item?.name ?? noun}`} onClose={close}>
+      {item && (
         <div className="ui-project_icon_dialog">
           <Tabs label="Icon type" variant="segmented">
             <Tab active={shownKind === 'icon'} onClick={() => setKind('icon')}>Icon</Tab>
@@ -116,7 +116,7 @@ export default function IconPickerDialog({ item: project, noun, onSave, onClose 
 
           {shownKind === 'image' && (
             <div className="ui-project_icon_dialog-current">
-              {project.image_url && <ProjectIcon project={project} size="lg" />}
+              {item.image_url && <ProjectIcon project={item} size="lg" />}
               <Input
                 ref={fileRef}
                 type="file"
@@ -127,7 +127,7 @@ export default function IconPickerDialog({ item: project, noun, onSave, onClose 
               />
               <Button variant="secondary" disabled={uploading} onClick={() => fileRef.current?.click()} className="ui-project_icon_dialog-upload">
                 <ImagePlus aria-hidden="true" className="ui-project_icon_dialog-button_icon" />
-                {uploading ? 'Uploading…' : project.image_url ? 'Replace image' : 'Upload image'}
+                {uploading ? 'Uploading…' : item.image_url ? 'Replace image' : 'Upload image'}
               </Button>
             </div>
           )}
@@ -135,7 +135,7 @@ export default function IconPickerDialog({ item: project, noun, onSave, onClose 
           <FormError message={error} />
 
           <div className="ui-project_icon_dialog-actions">
-            {(project.icon || project.image_url) && (
+            {hasProjectIcon(item) && (
               <Button onClick={() => save({ icon: null, image_url: null })}>Remove icon</Button>
             )}
           </div>

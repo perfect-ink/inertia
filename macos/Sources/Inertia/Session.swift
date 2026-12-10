@@ -9,11 +9,12 @@ import os
     private static let developmentBuild = LocalEndpoint.isDevelopmentBuild(bundlePath: Bundle.main.bundlePath)
     private static let environment = ProcessInfo.processInfo.environment
     @Published private(set) var serverChoice = UserDefaults.standard.string(forKey: ServerChoice.defaultsKey).flatMap(ServerChoice.init)
-    var api: URL { URL(string: Self.environment["INERTIA_API_URL"] ?? serverChoice?.api ?? "https://inertia.it.com")! }
-    var web: URL { URL(string: Self.environment["INERTIA_WEB_URL"] ?? serverChoice?.web ?? "https://inertia.it.com")! }
-    /// True on a development build with no endpoint override and no remembered choice yet.
-    var needsServerChoice: Bool { Self.developmentBuild && Self.environment["INERTIA_API_URL"] == nil && serverChoice == nil }
+    var api: URL { URL(string: Self.environment["INERTIA_API_URL"] ?? serverChoice?.api ?? ServerChoice.cloudAddress)! }
+    var web: URL { URL(string: Self.environment["INERTIA_WEB_URL"] ?? serverChoice?.web ?? ServerChoice.cloudAddress)! }
+    /// A development build with no endpoint override can ask Local or Cloud.
     var canChooseServer: Bool { Self.developmentBuild && Self.environment["INERTIA_API_URL"] == nil }
+    /// True until the first-launch question has been answered.
+    var needsServerChoice: Bool { canChooseServer && serverChoice == nil }
     @Published var token: String?
     @Published var user: Login.User?
     @Published var error: String?
@@ -30,13 +31,12 @@ import os
     /// docker-compose.yml), which answers every request as the seeded user and ignores the token. Only the cloud
     /// asks for a sign-in. Once per launch, so signing out still reaches the sign-in screen.
     func signInIfLocal() async {
-        log.info("Local sign-in check: token \(self.token == nil ? "none" : "set", privacy: .public), tried \(self.triedLocalSignIn), needs choice \(self.needsServerChoice), api \(self.api.absoluteString, privacy: .public), bundle \(Bundle.main.bundlePath, privacy: .public)")
         guard token == nil, !triedLocalSignIn, !needsServerChoice, LocalEndpoint.isLocal(api) else { return }
         triedLocalSignIn = true
-        _ = await startLocalServerIfDown()
+        if !(await apiIsUp()) { await startLocalServer() }
         guard await apiIsUp() else {
             log.error("Local server did not answer at \(self.api.absoluteString, privacy: .public)/up")
-            error = "Couldn't reach the local server at \(api.absoluteString). Check that Docker is running (make up)."
+            error = "Couldn't reach the local server at \(api.absoluteString). Check that Docker is running (make up-d)."
             return
         }
         log.info("Local server is up; opening the workspace without sign-in")
@@ -56,7 +56,9 @@ import os
     /// Menu command: forget the choice, sign out and ask again.
     func chooseServerAgain() {
         UserDefaults.standard.removeObject(forKey: ServerChoice.defaultsKey)
-        token = nil; user = nil; error = nil
+        token = nil
+        user = nil
+        error = nil
         triedLocalSignIn = false
         serverChoice = nil
     }
@@ -68,10 +70,10 @@ import os
         return (response as? HTTPURLResponse)?.statusCode == 200
     }
 
-    /// A development build starts the local servers itself (`make up-d` in its checkout, which also starts
-    /// Docker) when nothing answers. Returns true when it had to. Installed builds never do this.
-    private func startLocalServerIfDown() async -> Bool {
-        guard let root = LocalEndpoint.repositoryRoot(bundlePath: Bundle.main.bundlePath), !(await apiIsUp()) else { return false }
+    /// Starts the local servers (`make up-d` in the checkout this development build was made in, which also
+    /// starts Docker) and waits for the API. Installed builds have no checkout and never do this.
+    private func startLocalServer() async {
+        guard let root = LocalEndpoint.repositoryRoot(bundlePath: Bundle.main.bundlePath) else { return }
         log.info("Local server is down; running make up-d in \(root, privacy: .public)")
         startingServer = true
         defer { startingServer = false }
@@ -79,14 +81,17 @@ import os
         make.executableURL = URL(fileURLWithPath: "/usr/bin/make")
         make.arguments = ["-C", root, "up-d"]
         // Apps opened from Finder get a minimal PATH that lacks Homebrew, where docker lives.
-        var environment = ProcessInfo.processInfo.environment
+        var environment = Self.environment
         environment["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + (environment["PATH"] ?? "/usr/bin:/bin")
         make.environment = environment
         // make's own output goes to the log, one line at a time.
         let output = Pipe()
         let logger = log
         output.fileHandleForReading.readabilityHandler = { handle in
-            let text = String(decoding: handle.availableData, as: UTF8.self)
+            let data = handle.availableData
+            // Empty data is the end of the output; stop listening, or the handler keeps firing.
+            if data.isEmpty { handle.readabilityHandler = nil; return }
+            let text = String(decoding: data, as: UTF8.self)
             for line in text.split(whereSeparator: \.isNewline) { logger.info("make: \(String(line), privacy: .public)") }
         }
         make.standardOutput = output
@@ -103,7 +108,6 @@ import os
         }
         output.fileHandleForReading.readabilityHandler = nil
         for _ in 0..<60 where !(await apiIsUp()) { try? await Task.sleep(nanoseconds: 2_000_000_000) }
-        return true
     }
 
     func login(email: String, password: String) async {

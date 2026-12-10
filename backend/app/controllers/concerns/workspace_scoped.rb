@@ -59,4 +59,8 @@ module WorkspaceScoped
   def require_manage_in!(workspace_id)
     raise Pundit::NotAuthorizedError unless membership_in(workspace_id).can_manage?
   end
+
+  def require_owner_in!(workspace_id)
+    raise Pundit::NotAuthorizedError unless membership_in(workspace_id).owner?
+  end
 end

@@ -47,6 +47,9 @@ export const PROJECT_EMOJIS = [
 // nothing means the default product icon.
 export type ProjectIconKind = { image: string } | { icon: ProjectIconName } | { emoji: string } | null
 
+// Whether an icon, emoji or image is set (a blank string is not).
+export const hasProjectIcon = (project: { icon?: string | null; image_url?: string | null }) => projectIconOf(project) !== null
+
 export function projectIconOf(project: { icon?: string | null; image_url?: string | null }): ProjectIconKind {
   if (project.image_url) return { image: project.image_url }
   const value = project.icon?.trim() ?? ''

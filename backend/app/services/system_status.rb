@@ -13,7 +13,7 @@ class SystemStatus
     end
   end
 
-  def self.ok?(results = call)
+  def self.ok?(results)
     results.values.all?("ok")
   end
 end

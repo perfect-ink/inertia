@@ -22,7 +22,7 @@ extension View {
 }
 
 /// The box around every Volta field (text fields, text areas and selects): a quiet border that
-/// firms up on hover and turns to the accent color, with a ring, on focus. Hover and focus never
+/// firms up on hover and turns to the accent color, with a soft glow just inside it, on focus. Hover and focus never
 /// change its size. Controls own their focus state and pass it in.
 struct VoltaFieldFrame<Content: View>: View {
     var kind: VoltaFieldKind = .text
@@ -43,9 +43,7 @@ struct VoltaFieldFrame<Content: View>: View {
         // A clear resting background fades through dark translucent grays on its way to the hover
         // color, which flashes. A text field always carries the hover color and fades its opacity.
         let fadesIn = kind == .text
-        let fill = fadesIn
-            ? VoltaFieldSpec.make(kind, hovered: true, minimumHeight: spec.minimumHeight).background
-            : spec.background
+        let fill: VoltaFill = fadesIn ? .token(VoltaPalette.baseMoreSubtle) : spec.background
         let fillOpacity = fadesIn && spec.background == .clear ? 0.0 : 1.0
         if bordered {
             content

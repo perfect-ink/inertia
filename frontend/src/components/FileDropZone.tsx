@@ -21,22 +21,24 @@ function filesLabel(files: File[]): string {
 export default function FileDropZone() {
   const { data: workspace } = useWorkspace()
   const project = useOpenProject()
-  const uploadFiles = useUploadFiles()
+  const { mutateAsync: uploadFiles } = useUploadFiles()
   const notify = useNotificationStore((s) => s.notify)
   const [dragging, setDragging] = useState(false)
   // Files dropped with no project open, waiting for the user to pick one.
   const [pending, setPending] = useState<File[] | null>(null)
 
+  // Stable, so the window listeners below are registered once per project, not on every render.
   const upload = useCallback((target: Folder, files: File[]) => {
-    uploadFiles.mutateAsync({ folderId: target.id, files })
+    uploadFiles({ folderId: target.id, files })
       .then(() => notify(`Uploaded ${filesLabel(files)} to ${target.name}`))
       .catch((error) => notify(errorMessage(error)))
   }, [uploadFiles, notify])
 
   useEffect(() => {
+    // Files from outside the page, and no more specific handler (sidebar folder, editor) took the event.
+    const claimable = (e: DragEvent) => hasFiles(e.dataTransfer) && !e.defaultPrevented
     const over = (e: DragEvent) => {
-      if (!hasFiles(e.dataTransfer)) return
-      if (e.defaultPrevented) { setDragging(false); return }
+      if (!claimable(e)) { setDragging(false); return }
       e.preventDefault()
       setDragging(true)
     }
@@ -44,7 +46,7 @@ export default function FileDropZone() {
     const leave = (e: DragEvent) => { if (!e.relatedTarget) setDragging(false) }
     const drop = (e: DragEvent) => {
       setDragging(false)
-      if (!hasFiles(e.dataTransfer) || e.defaultPrevented) return
+      if (!claimable(e)) return
       e.preventDefault()
       const files = Array.from(e.dataTransfer?.files ?? [])
       if (!files.length) return
@@ -61,11 +63,6 @@ export default function FileDropZone() {
     }
   }, [project, upload])
 
-  function uploadPending(target: Folder) {
-    if (pending) upload(target, pending)
-    setPending(null)
-  }
-
   return (
     <>
       {dragging && (
@@ -77,7 +74,7 @@ export default function FileDropZone() {
         <ChooseProjectDialog
           files={pending}
           projects={projectsOf(workspace?.folders ?? [])}
-          onChoose={uploadPending}
+          onChoose={(target) => upload(target, pending)}
           onClose={() => setPending(null)}
         />
       )}
@@ -99,7 +96,9 @@ function ChooseProjectDialog({ files, projects, onChoose, onClose }: {
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (chosen) onChoose(chosen)
+    if (!chosen) return
+    onChoose(chosen)
+    onClose()
   }
 
   if (!projects.length) {

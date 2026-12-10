@@ -1,4 +1,4 @@
-import { isActivePath, PORTFOLIO_COLUMNS, projectIconOf, recentProjects, sortPortfolio } from './project'
+import { hasProjectIcon, isActivePath, PORTFOLIO_COLUMNS, projectIconOf, recentProjects, sortPortfolio } from './project'
 
 test('an image wins over an icon or emoji; neither means the default icon', () => {
   expect(projectIconOf({ icon: 'rocket', image_url: 'https://x.test/a.png' })).toEqual({ image: 'https://x.test/a.png' })
@@ -49,4 +49,12 @@ describe('recentProjects', () => {
   test('skips ids of products that are gone and stops at the limit', () => {
     expect(recentProjects(projects, [9, 4], 2).map((p) => p.id)).toEqual([4, 1])
   })
+})
+
+test('hasProjectIcon is true for an icon, an emoji or an image, and false for none or a blank', () => {
+  expect(hasProjectIcon({ icon: 'rocket' })).toBe(true)
+  expect(hasProjectIcon({ icon: '🙂' })).toBe(true)
+  expect(hasProjectIcon({ image_url: '/uploads/a.png' })).toBe(true)
+  expect(hasProjectIcon({})).toBe(false)
+  expect(hasProjectIcon({ icon: '  ', image_url: null })).toBe(false)
 })
