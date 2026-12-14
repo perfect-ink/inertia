@@ -70,6 +70,6 @@ Shared mixins added to `_tokens.scss`: `page-header`, `page-padding`, `reveal-on
 
 - Merged to main 2026-11-02 after running, merged with main: `rails db:migrate` (schema diff clean), `rails test`, `npm run lint`, `tsc -b`, Jest, and the collab-server tests, all passing. Not checked in a browser.
 - Implemented 2026-11-02: `Select` is a styled dropdown instead of the browser's list (and `@radix-ui/react-popover` upgraded to 1.3.1). Lint, `tsc -b` and Jest pass; checked in Chromium against a mocked API. Not committed or deployed.
-- Modals scroll when taller than the screen, 2026-11-10 (on branch `backlog/modal-scrolls-on-short-screens`). Jest, `tsc` and eslint pass; not checked in a browser (375x500, and the date field in the task, epic and event modals), not deployed.
-- Touch targets for menu items, ghost buttons and toast dismiss, 2026-11-10 (on branch `backlog/touch-targets-for-menu-items-ghost-buttons-and-toast-dismiss`). Jest, `tsc` and stylelint pass; not checked in a browser at 375px, not deployed.
-- Field border contrast, 2026-11-10 (on branch `backlog/contrast-fixes-for-error-text-badges-and-field-borders`). Jest, `tsc` and eslint pass; not checked in a browser or the gallery, not deployed. Not done: making checkbox and radio labels part of the click target.
+- Modals scroll when taller than the screen, 2026-11-10 (merged to main 2026-12-14). Jest, `tsc` and eslint pass; not checked in a browser (375x500, and the date field in the task, epic and event modals), not deployed.
+- Touch targets for menu items, ghost buttons and toast dismiss, 2026-11-10 (merged to main 2026-12-14). Jest, `tsc` and stylelint pass; not checked in a browser at 375px, not deployed.
+- Field border contrast, 2026-11-10 (merged to main 2026-12-14). Jest, `tsc` and eslint pass; not checked in a browser or the gallery, not deployed. Not done: making checkbox and radio labels part of the click target.

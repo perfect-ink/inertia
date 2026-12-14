@@ -27,7 +27,7 @@ Prefer a theme token, which follows the setting by itself. Where a rule must dif
 
 ## History
 - 2026-11-20 (Alex): the default page changed from white to a soft grey with a hint of blue (light `hsl(216 14% 95%)`, borders and muted fills a step darker; dark mode greyer too, `hsl(220 12% 11%)` instead of navy), with cards and dialogs kept white in light mode. Classic keeps the old page. The account-menu entry is now **Settings** and the picker is labelled **Theme**. The Mac palette (`VoltaPalette.swift`) and its test were updated to match.
-- 2026-11-10: `@include dark` follows the Appearance setting (it was the OS only, so the spreadsheet stayed inverted with Appearance set to Light on a dark OS). On branch `backlog/dark-mixin-follows-explicit-theme`; not checked in a browser, not deployed.
+- 2026-11-10: `@include dark` follows the Appearance setting (it was the OS only, so the spreadsheet stayed inverted with Appearance set to Light on a dark OS). Merged to main 2026-12-14; not checked in a browser, not deployed.
 - 2026-11-10: text on the accent is white instead of the dark page color in dark mode (it was 2.7:1), chosen per colour theme from its contrast, and the dark focus ring reaches 3:1. Checked by `data/appearance.test.ts` (reads `_theme.scss`). Not checked in a browser at 375px and desktop, and not deployed.
 - 2026-11-03: the default accent (Inertia and Midnight) changed from teal (hue 174) to blue (hue 217). The theme id stays `teal`.
 - Implemented 2026-10-19 on branch `backlog/appearance-settings`. Not merged or deployed.

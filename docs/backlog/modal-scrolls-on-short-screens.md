@@ -2,8 +2,6 @@
 priority: p2
 depends_on: []
 components: [frontend]
-branch: backlog/modal-scrolls-on-short-screens
-status: incomplete
 ---
 # A modal taller than the screen should scroll
 
@@ -26,3 +24,5 @@ status: incomplete
 ## Unverified
 
 Built: the base `.ui-modal-content` has `max-height` and `overflow-y: auto` (the `--wide` copy was removed); a Jest test reads the stylesheet. Not done: the browser check at 375x500 and of the date field in the task, epic and event modals (the calendar is clipped by the dialog near the bottom and scrolls inside it, as `--wide` already did). The styleguide has no Dialogs section yet, so there is no tall example to open; use any long form modal. Delete this file when the check passes.
+
+Merged into `main` on 2026-12-14 at Alex's request, before this check was done, so the work is live in the code but still unchecked in a browser.
