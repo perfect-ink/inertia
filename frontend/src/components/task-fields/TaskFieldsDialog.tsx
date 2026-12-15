@@ -22,21 +22,26 @@ export function TaskFieldsDialog({ task, fields, onClose }: { task: Task | null;
     <Modal open={task !== null} title="Fields" description={task?.title} onClose={onClose} className="task_fields-modal">
       {task && (
         <div className="task_fields-dialog">
-          {fields.map((field) => (
-            <div key={field.id} className="task_fields-field">
-              {/* Every control is labelled with the field's name itself. */}
-              <span aria-hidden="true" className="task_fields-field_name">{field.name}</span>
-              <TaskFieldInput
-                field={field}
-                task={task}
-                userId={userId}
-                onChange={(value) => setValue.mutate({ taskId: task.id, fieldId: field.id, value })}
-                onVote={(voted) => vote.mutate({ taskId: task.id, fieldId: field.id, voted })}
-                people={people}
-                formula={formulas.get(field.id)}
-              />
-            </div>
-          ))}
+          {fields.map((field) => {
+            // A lone checkbox is a 16px box, so its row is a <label>: the name is part of the click target.
+            // Other fields hold buttons or several controls, which a label would not forward clicks to.
+            const Row = field.field_type === 'checkbox' ? 'label' : 'div'
+            return (
+              <Row key={field.id} className={`task_fields-field${Row === 'label' ? ' task_fields-field--check' : ''}`}>
+                {/* Every control is labelled with the field's name itself. */}
+                <span aria-hidden="true" className="task_fields-field_name">{field.name}</span>
+                <TaskFieldInput
+                  field={field}
+                  task={task}
+                  userId={userId}
+                  onChange={(value) => setValue.mutate({ taskId: task.id, fieldId: field.id, value })}
+                  onVote={(voted) => vote.mutate({ taskId: task.id, fieldId: field.id, voted })}
+                  people={people}
+                  formula={formulas.get(field.id)}
+                />
+              </Row>
+            )
+          })}
         </div>
       )}
       <div className="ui-modal-actions">

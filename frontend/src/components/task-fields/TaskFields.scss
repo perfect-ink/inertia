@@ -38,10 +38,30 @@
       gap: space(1);
     }
 
+    // A checkbox field: the box, then its name, in one clickable label that is only as
+    // wide as what it shows (the box is drawn after the name in the markup).
+    &-field--check {
+      flex-direction: row-reverse;
+      align-items: center;
+      justify-content: flex-end;
+      gap: space(2);
+      width: fit-content;
+      cursor: pointer;
+
+      @media (pointer: coarse) {
+        min-height: space(10);
+      }
+
+      &:hover .task_fields-field_name {
+        color: color(foreground);
+      }
+    }
+
     &-field_name {
       color: color(muted-foreground);
       font-weight: 500;
       @include text('xs');
+      @include transition(color);
     }
 
     &-select {

@@ -42,6 +42,15 @@ test('saves a changed value for this task and field', () => {
   expect(mockSetValue).toHaveBeenLastCalledWith({ taskId: 9, fieldId: 3, value: true })
 })
 
+test('clicking a checkbox field\'s name toggles it, and other fields are not labels', () => {
+  render(<TaskFieldsDialog task={task} fields={fields} onClose={jest.fn()} />)
+  expect(screen.getByText('Reviewed').closest('label')).toContainElement(screen.getByRole('checkbox', { name: 'Reviewed' }))
+  fireEvent.click(screen.getByText('Reviewed'))
+  expect(mockSetValue).toHaveBeenCalledWith({ taskId: 9, fieldId: 3, value: true })
+  expect(screen.getByText('Priority').closest('label')).toBeNull()
+  expect(screen.getByText('Votes').closest('label')).toBeNull()
+})
+
 test('casts the signed-in user\'s vote', () => {
   render(<TaskFieldsDialog task={task} fields={fields} onClose={jest.fn()} />)
   fireEvent.click(screen.getByRole('button', { name: 'Vote on Votes, 1 vote' }))

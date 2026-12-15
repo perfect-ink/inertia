@@ -27,6 +27,6 @@ Several shared colors in `components/ui` are under the WCAG 2.1 AA minimums (cal
 
 ## Unverified
 
-Done: the field border (`--field-border`, a conservative firmer border, merged with Alex's go-ahead on 2026-12-14, recorded in `docs/ui-components.md`), with a test. FormError and HealthBadge already use AA-checked status tokens, and the secondary button hover is `foreground` on `accent`, so those two needed no change. Not done: making a bare checkbox or radio's label part of its click target (find each bare `Input type="checkbox"` use and wrap it in a label), and the gallery and browser check in both panels. Delete this file when those are done and Alex accepts the border.
+Done: the field border (`--field-border`, a conservative firmer border, merged with Alex's go-ahead on 2026-12-14, recorded in `docs/ui-components.md`), with a test. FormError and HealthBadge already use AA-checked status tokens, and the secondary button hover is `foreground` on `accent`, so those two needed no change. Checkbox labels (2026-12-15): every labelled checkbox already sat inside a `<label>`; the one visible name next to a bare box, in the task Fields dialog, is now a label too (`TaskFieldsDialog`). The editor's checklist box has no separate name to wrap (the text beside it is the editable line), so it is unchanged. Not done: the gallery and browser check in both panels. Delete this file when that is done.
 
 Merged into `main` on 2026-12-14 at Alex's request, before this check was done, so the work is live in the code but still unchecked in a browser.
