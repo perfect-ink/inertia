@@ -20,7 +20,7 @@ gem "rack-cors"
 gem "kaminari"
 
 # File uploads
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 # image_processing 2 no longer installs a backend; Active Storage uses libvips.
 gem "ruby-vips", "~> 2.3"
 
